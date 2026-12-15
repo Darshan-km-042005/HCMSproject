@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block body %}
+<h1>{% block heading %}{% endblock %}</h1>
+<div class="stats">
+{% for label, n in [('Total', rows|length), ('Open', rows|rejectattr('status','equalto','Resolved')|list|length), ('Resolved', rows|selectattr('status','equalto','Resolved')|list|length), ('Overdue', rows|selectattr('overdue')|list|length)] %}
+<div class="stat {{ 'late' if label=='Overdue' and n }}"><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
+<div class="filters">
+<input id="search" class="form-control" placeholder="Search ID, student, room, issue">
+{% for key, opts in [('status', config_.STATUSES), ('priority', config_.PRIORITIES), ('category', config_.CATEGORIES)] %}
+<select class="form-select filter" data-key="{{ key }}"><option value="">Any {{ key }}</option>{% for o in opts %}<option>{{ o }}</option>{% endfor %}</select>{% endfor %}
+<label><input type="checkbox" id="late"> Overdue only</label></div>
+<div class="table-responsive panel-t"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>ID</th><th>Issue</th><th>Room</th><th>Priority</th><th>Status</th><th>Staff</th><th>Raised</th></tr></thead><tbody>
+{% for c in rows %}<tr class="item {{ 'overdue' if c.overdue }}" data-status="{{ c.status }}" data-priority="{{ c.priority }}" data-category="{{ c.category }}" data-late="{{ c.overdue }}">
+<td><a href="{{ url_for('common.detail', cid=c.complaint_id) }}">{{ c.code }}</a></td>
+<td>{{ c.category }}: {{ c.description|truncate(50) }}<div class="text-muted small">{{ c.student }}</div></td><td>{{ c.room_no }}</td>
+<td><span class="pri {{ c.priority }}">{{ c.priority }}</span></td>
+<td><span class="status s-{{ c.status|replace(' ','') }}">{{ c.status }}</span>{% if c.overdue %} <span class="badge bg-danger">Overdue</span>{% endif %}</td>
+<td>{{ c.staff or 'Not assigned' }}</td><td>{{ c.created_at.strftime('%d %b %Y') }}</td></tr>
+{% else %}<tr><td colspan="7">No complaints yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

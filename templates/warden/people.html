@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Students and staff{% endblock %}{% block body %}
+<h1>Students and staff</h1>
+{% set token %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endset %}
+{% for role, title, fields in [('student','Add a student',[('reg_no','Reg. number'),('block','Block'),('room_no','Room')]), ('staff','Add a staff member',[('specialization','Specialization')])] %}
+<details class="panel wide"><summary>{{ title }}</summary><form method="post" class="filters mt-3">{{ token }}<input type="hidden" name="action" value="{{ role }}">
+{% for n,l in [('name','Name'),('email','Email'),('password','Password'),('phone','Phone')] + fields %}<input class="form-control" name="{{ n }}" placeholder="{{ l }}" type="{{ 'password' if n=='password' else 'text' }}">{% endfor %}
+<button class="btn btn-primary">Add</button></form></details>{% endfor %}
+<input id="search" class="form-control mb-2" placeholder="Search people">
+<div class="table-responsive panel-t"><table class="table align-middle mb-0"><thead><tr><th>Role</th><th>Details</th><th>Name and phone</th><th>Actions</th></tr></thead><tbody>
+{% for u in users %}<tr class="item" data-text="{{ u.name }} {{ u.email }}"><td>{{ u.role }}</td><td>{{ u.email }}<div class="small text-muted">{{ u.info }}{{ '' if u.is_active else ' (disabled)' }}</div></td>
+<td><form method="post" class="d-flex gap-1">{{ token }}<input type="hidden" name="user_id" value="{{ u.user_id }}"><input class="form-control" name="name" value="{{ u.name }}"><input class="form-control" name="phone" value="{{ u.phone or '' }}"><button class="btn btn-sm btn-outline-primary" name="action" value="update">Save</button></form></td>
+<td><form method="post" class="d-flex gap-1" data-confirm="Apply this change?">{{ token }}<input type="hidden" name="user_id" value="{{ u.user_id }}"><button class="btn btn-sm btn-outline-secondary" name="action" value="toggle">{{ 'Disable' if u.is_active else 'Enable' }}</button><button class="btn btn-sm btn-outline-danger" name="action" value="delete">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

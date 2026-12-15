@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}New complaint{% endblock %}{% block body %}
+<h1>New complaint</h1>
+<form method="post" enctype="multipart/form-data" class="panel"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Category<select class="form-select" name="category">{% for c in config_.CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></label>
+<label>Room number<input class="form-control" name="room_no" value="{{ room }}" maxlength="10" required></label>
+<label>What is wrong?<textarea class="form-control" name="description" rows="4" minlength="10" maxlength="1000" required></textarea></label>
+<label>Photo (optional, PNG or JPG, under 2 MB)<input class="form-control" type="file" name="image" accept=".png,.jpg,.jpeg"></label>
+<button class="btn btn-primary">Submit complaint</button></form>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Register{% endblock %}{% block body %}
+<h1>Student registration</h1>
+<form method="post" class="panel"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% for n,l,t in [('name','Full name','text'),('email','Email','email'),('password','Password (6+ characters)','password'),('reg_no','Registration number','text'),('block','Hostel block','text'),('room_no','Room number','text'),('phone','Phone (optional)','tel')] %}
+<label>{{ l }}<input class="form-control" type="{{ t }}" name="{{ n }}" {{ 'required' if n!='phone' }}></label>{% endfor %}
+<button class="btn btn-primary">Create account</button><a href="{{ url_for('auth.login') }}">Back to log in</a></form>{% endblock %}

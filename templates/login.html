@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Log in{% endblock %}{% block body %}
+<h1>Hostel Complaint Management System</h1>
+<form method="post" class="panel"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Email<input class="form-control" type="email" name="email" required></label>
+<label>Password<input class="form-control" type="password" name="password" required></label>
+<button class="btn btn-primary">Log in</button>
+<a href="{{ url_for('auth.register') }}">Register as a student</a></form>{% endblock %}

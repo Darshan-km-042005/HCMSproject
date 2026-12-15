@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}{{ c.code }}{% endblock %}{% block body %}
+<h1>{{ c.code }}: {{ c.category }}</h1>
+<p><span class="status s-{{ c.status|replace(' ','') }}">{{ c.status }}</span> <span class="pri {{ c.priority }}">{{ c.priority }} priority</span> {% if c.overdue %}<span class="badge bg-danger">Overdue</span>{% endif %}</p>
+<div class="panel wide"><p>{{ c.description }}</p><p class="mb-0 text-muted">{{ c.student }}, room {{ c.room_no }}. Assigned to: {{ c.staff or 'nobody yet' }}.</p>
+{% if c.image %}<img class="photo" alt="Photo of the issue" src="{{ url_for('static', filename='uploads/'+c.image) }}">{% endif %}</div>
+{% set token %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endset %}
+{% if session.role=='warden' and c.status!='Resolved' %}
+<form method="post" action="{{ url_for('warden.assign', cid=c.complaint_id) }}" class="panel">{{ token }}<h2>Review and assign</h2>
+<label>Priority<select class="form-select" name="priority">{% for p in config_.PRIORITIES %}<option {{ 'selected' if p==c.priority }}>{{ p }}</option>{% endfor %}</select></label>
+<label>Staff<select class="form-select" name="staff_id"><option value="">Keep as it is</option>{% for s in staff %}<option value="{{ s.user_id }}">{{ s.name }} ({{ s.specialization }})</option>{% endfor %}</select></label>
+<button class="btn btn-primary">Save</button></form>{% endif %}
+{% if session.role=='staff' and c.status in ['Assigned','In Progress'] %}
+<form method="post" action="{{ url_for('staff.update', cid=c.complaint_id) }}" class="panel">{{ token }}<h2>Update status</h2>
+<select class="form-select" name="status">{% for s in (['Assigned','In Progress'] if c.status=='Assigned' else ['In Progress','Resolved']) %}<option>{{ s }}</option>{% endfor %}</select>
+<label>Remarks<textarea class="form-control" name="remarks" maxlength="300" required></textarea></label><button class="btn btn-primary">Save status</button></form>{% endif %}
+{% if session.role=='student' and c.status=='Resolved' %}
+<form method="post" action="{{ url_for('student.feedback', cid=c.complaint_id) }}" class="panel">{{ token }}<h2>Feedback</h2>
+<label>Rating (5 is best)<select class="form-select" name="rating">{% for n in [5,4,3,2,1] %}<option {{ 'selected' if feedback and feedback.rating==n }}>{{ n }}</option>{% endfor %}</select></label>
+<label>Comments<textarea class="form-control" name="comments" maxlength="500">{{ feedback.comments if feedback }}</textarea></label><button class="btn btn-primary">Save feedback</button></form>
+<form method="post" action="{{ url_for('student.reopen', cid=c.complaint_id) }}" class="panel" data-confirm="Reopen this complaint?">{{ token }}<h2>Still not fixed?</h2>
+<label>Reason<input class="form-control" name="reason" maxlength="300" required></label><button class="btn btn-outline-danger">Reopen complaint</button></form>
+{% elif feedback %}<p>Student rating: {{ feedback.rating }}/5. {{ feedback.comments }}</p>{% endif %}
+<h2>History</h2><ol class="timeline">{% for h in history %}<li><b>{{ h.status }}</b> by {{ h.name }}, {{ h.changed_at.strftime('%d %b %Y %H:%M') }}<div>{{ h.remarks or '' }}</div></li>{% endfor %}</ol>{% endblock %}

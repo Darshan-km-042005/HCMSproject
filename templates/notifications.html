@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Notifications{% endblock %}{% block body %}
+<h1>Notifications</h1>
+<form method="post" action="{{ url_for('common.mark_read') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-secondary mb-3">Mark all as read</button></form>
+<div class="list-group">{% for n in rows %}<a class="list-group-item {{ 'fw-bold' if not n.is_read }}" href="{{ url_for('common.detail', cid=n.complaint_id) }}">{{ n.message }} <small class="text-muted">{{ n.created_at.strftime('%d %b %H:%M') }}</small></a>{% else %}<div class="list-group-item">Nothing new.</div>{% endfor %}</div>{% endblock %}
